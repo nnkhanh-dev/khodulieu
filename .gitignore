@@ -1,0 +1,85 @@
+# ============================
+#  PYTHON
+# ============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Python build
+build/
+dist/
+*.egg-info/
+
+# Environment variables
+.env
+.env.*
+
+# ============================
+#  NODE / REACT (Vite)
+# ============================
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vite cache
+.vite/
+
+# ============================
+#  DOCKER
+# ============================
+# Local volumes
+postgres_data/
+docker-data/
+docker-compose.override.yml
+
+# Ignore any container-specific generated data
+**/data/
+**/tmp/
+
+# ============================
+#  LOGS
+# ============================
+logs/
+*.log
+*.out
+*.err
+
+# ============================
+#  OS SPECIFIC
+# ============================
+.DS_Store
+Thumbs.db
+
+# ============================
+#  EDITORS / IDE
+# ============================
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ============================
+#  FRONTEND BUILD ARTIFACTS
+# ============================
+frontend/node_modules/
+frontend/dist/
+
+# ============================
+#  PYTHON WORKER TEMP FILES
+# ============================
+**/__pycache__/
+**/*.pyc
+
+# ============================
+#  MISC
+# ============================
+*.bak
+*.tmp

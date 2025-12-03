@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlalchemy
+asyncpg
+pydantic
+python-dotenv
+pandas
+numpy
+psycopg2-binary
+scikit-learn
+httpx
+ta

@@ -1,0 +1,140 @@
+services:
+  # ==========================================
+  # 1. DATABASE
+  # ==========================================
+  database:
+    image: postgres:15-alpine
+    container_name: system_db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    # Không expose port 5432 để tránh trùng
+    # ports:
+    #   - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # 2. WORKER: DATA INGESTION
+  # ==========================================
+  data-ingestion:
+    build:
+      context: .
+      dockerfile: data-ingestion/Dockerfile
+    container_name: worker_ingestion
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - app-network
+
+  # ==========================================
+  # 3. DATABASE API (Backend)
+  # ==========================================
+  database-api:
+    build:
+      context: .
+      dockerfile: database-api/Dockerfile
+    container_name: database_api
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+
+    # Backend API chạy cổng 8100
+    ports:
+      - "8100:8000"
+
+    networks:
+      - app-network
+
+  # ==========================================
+  # 4. FRONTEND
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend_ui
+    depends_on:
+      - database-api
+
+    # FRONTEND MỚI → 8081
+    ports:
+      - "8081:80"
+
+    networks:
+      - app-network
+
+  # ==========================================
+  # 5. WORKER: DATA ANALYSIS
+  # ==========================================
+  data-analysis:
+    build:
+      context: .
+      dockerfile: data-analysis/Dockerfile
+    container_name: worker_analysis
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - app-network
+
+  # ==========================================
+  # 6. WORKER: CLUSTERING
+  # ==========================================
+  clustering:
+    build:
+      context: .
+      dockerfile: clustering/Dockerfile
+    container_name: worker_clustering
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - app-network
+
+  # ==========================================
+  # 7. WORKER: PREDICTION
+  # ==========================================
+  prediction:
+    build:
+      context: .
+      dockerfile: prediction/Dockerfile
+    container_name: worker_prediction
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - app-network
+
+volumes:
+  postgres_data:
+
+networks:
+  app-network:
+    driver: bridge

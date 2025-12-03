@@ -1,0 +1,9 @@
+requests
+pandas
+psycopg2-binary
+schedule
+httpx
+sqlalchemy
+asyncpg
+ta
+python-dotenv
